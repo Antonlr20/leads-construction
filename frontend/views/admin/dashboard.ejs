@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="dashboard-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon"></span>
+                <span class="logo-text">
+                    <span class="logo-main">Leads Construction</span>
+                    <span class="logo-sub">Admin</span>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-item active"><span class="nav-icon"></span><span>Dashboard</span></a>
+            <a href="/admin/artisans" class="nav-item"><span class="nav-icon"></span><span>Artisans</span></a>
+            <a href="/" class="nav-item" target="_blank"><span class="nav-icon"></span><span>Voir le site</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span class="user-avatar"></span>
+                <span class="user-name"><%= admin.username %></span>
+            </div>
+            <a href="/admin/logout" class="logout-btn">Déconnexion</a>
+        </div>
+    </aside>
+    
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Gestion des leads</p>
+            </div>
+            <div class="current-date"><%= new Date().toLocaleDateString('fr-FR', {weekday:'long',year:'numeric',month:'long',day:'numeric'}) %></div>
+        </header>
+        
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card stat-total"><span class="stat-icon"></span><div><span class="stat-value"><%= stats.total %></span><span class="stat-label">Total leads</span></div></div>
+                <div class="stat-card stat-month"><span class="stat-icon"></span><div><span class="stat-value"><%= stats.month %></span><span class="stat-label">Ce mois</span></div></div>
+                <div class="stat-card stat-week"><span class="stat-icon"></span><div><span class="stat-value"><%= stats.week %></span><span class="stat-label">Cette semaine</span></div></div>
+                <div class="stat-card stat-new"><span class="stat-icon"></span><div><span class="stat-value"><%= stats.nouveau %></span><span class="stat-label">Nouveaux</span></div></div>
+            </div>
+        </section>
+        
+        <section class="filters-section">
+            <form class="filters-form" method="GET">
+                <div class="filter-group"><label>Recherche</label><input type="text" name="search" value="<%= filters.search || '' %>" placeholder="Nom, email, ville..."></div>
+                <div class="filter-group"><label>Statut</label><select name="statut"><option value="">Tous</option><option value="nouveau" <%= filters.statut==='nouveau'?'selected':'' %>>Nouveau</option><option value="contacte" <%= filters.statut==='contacte'?'selected':'' %>>Contacté</option><option value="en_cours" <%= filters.statut==='en_cours'?'selected':'' %>>En cours</option><option value="converti" <%= filters.statut==='converti'?'selected':'' %>>Converti</option><option value="perdu" <%= filters.statut==='perdu'?'selected':'' %>>Perdu</option></select></div>
+                <div class="filter-group"><label>Type</label><select name="type"><option value="">Tous</option><option value="maison" <%= filters.type==='maison'?'selected':'' %>>Maison</option><option value="piscine" <%= filters.type==='piscine'?'selected':'' %>>Piscine</option><option value="maison_piscine" <%= filters.type==='maison_piscine'?'selected':'' %>>Les deux</option></select></div>
+                <button type="submit" class="btn-filter">Filtrer</button>
+                <a href="/admin/dashboard" class="btn-reset">Reset</a>
+            </form>
+        </section>
+        
+        <section class="leads-section">
+            <div class="table-container">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Contact</th>
+                            <th>Localisation</th>
+                            <th>Projet</th>
+                            <th>Artisan</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (leads.length === 0) { %><tr><td colspan="8" class="no-data">Aucun lead trouvé</td></tr><% } %>
+                        <% leads.forEach(lead => { %>
+                        <tr data-id="<%= lead.id %>">
+                            <td class="td-id">#<%= lead.id %></td>
+                            <td><div class="contact-info"><strong><%= lead.prenom %> <%= lead.nom %></strong><span class="contact-email"><%= lead.email %></span><span class="contact-phone"><%= lead.telephone %></span></div></td>
+                            <td class="td-location"><%= lead.ville %><br><span class="cp"><%= lead.code_postal %></span></td>
+                            <td><span class="badge badge-<%= lead.type_projet === 'maison_piscine' ? 'both' : lead.type_projet %>"><%= lead.type_projet === 'maison' ? 'Maison' : lead.type_projet === 'piscine' ? 'Piscine' : 'Les deux' %></span></td>
+                            <td>
+                                <% if (lead.artisan_nom) { %>
+                                    <span class="badge badge-artisan"> <%= lead.artisan_nom %></span>
+                                <% } else { %>
+                                    <button class="btn-assign" data-id="<%= lead.id %>">+ Assigner</button>
+                                <% } %>
+                            </td>
+                            <td><select class="status-select status-<%= lead.statut %>" data-id="<%= lead.id %>"><option value="nouveau" <%= lead.statut==='nouveau'?'selected':'' %>> Nouveau</option><option value="contacte" <%= lead.statut==='contacte'?'selected':'' %>> Contacté</option><option value="en_cours" <%= lead.statut==='en_cours'?'selected':'' %>>⏳ En cours</option><option value="converti" <%= lead.statut==='converti'?'selected':'' %>>✅ Converti</option><option value="perdu" <%= lead.statut==='perdu'?'selected':'' %>>❌ Perdu</option></select></td>
+                            <td class="td-date"><%= new Date(lead.created_at).toLocaleDateString('fr-FR') %></td>
+                            <td class="td-actions"><button class="btn-action btn-view" data-id="<%= lead.id %>"></button><button class="btn-action btn-delete" data-id="<%= lead.id %>"></button></td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <% if (totalPages > 1) { %><div class="pagination"><% for(let i=1; i<=totalPages; i++) { %><a href="?page=<%= i %>&search=<%= filters.search||'' %>&statut=<%= filters.statut||'' %>&type=<%= filters.type||'' %>" class="page-link <%= currentPage===i?'active':'' %>"><%= i %></a><% } %></div><% } %>
+        </section>
+    </main>
+    
+    <div class="modal" id="leadModal"><div class="modal-content"><div class="modal-header"><h2>Détails du lead</h2><button class="modal-close">×</button></div><div class="modal-body" id="leadDetails"></div></div></div>
+    <div class="modal" id="deleteModal"><div class="modal-content modal-small"><div class="modal-header"><h2>Confirmer la suppression</h2><button class="modal-close">×</button></div><div class="modal-body"><p>Êtes-vous sûr de vouloir supprimer ce lead ?</p><p class="warning">Cette action est irréversible.</p><div class="modal-actions"><button class="btn-cancel modal-close">Annuler</button><button class="btn-danger" id="confirmDelete">Supprimer</button></div></div></div></div>
+    <div class="modal" id="assignModal"><div class="modal-content modal-small"><div class="modal-header"><h2>Assigner à un artisan</h2><button class="modal-close">×</button></div><div class="modal-body"><select id="artisanSelect" class="status-select" style="width:100%;padding:.75rem"><option value="">Sélectionner un artisan...</option></select><div class="modal-actions" style="margin-top:1.5rem"><button class="btn-cancel modal-close">Annuler</button><button class="btn btn-primary" id="confirmAssign">Assigner</button></div></div></div></div>
+    
+    <script src="/js/admin.js"></script>
+    <script>
+        let leadToAssign = null;
+        const assignModal = document.getElementById('assignModal');
+        const artisanSelect = document.getElementById('artisanSelect');
+        
+        // Charger les artisans
+        fetch('/admin/api/artisans').then(r => r.json()).then(data => {
+            data.artisans.forEach(a => {
+                artisanSelect.innerHTML += `<option value="${a.id}"> ${a.nom} - ${a.specialite === 'maison' ? '' : a.specialite === 'piscine' ? '' : ''}</option>`;
+            });
+        });
+        
+        // Boutons assigner
+        document.querySelectorAll('.btn-assign').forEach(btn => {
+            btn.addEventListener('click', function() {
+                leadToAssign = this.dataset.id;
+                assignModal.classList.add('show');
+            });
+        });
+        
+        // Confirmer assignation
+        document.getElementById('confirmAssign').addEventListener('click', async function() {
+            if (!leadToAssign || !artisanSelect.value) return;
+            const res = await fetch('/admin/leads/assign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ leadId: leadToAssign, artisanId: artisanSelect.value })
+            });
+            if ((await res.json()).success) {
+                location.reload();
+            }
+        });
+        
+        assignModal.addEventListener('click', (e) => { if (e.target === assignModal) assignModal.classList.remove('show'); });
+    </script>
+    
+    <style>
+        .btn-assign{background:#0ea5e9;color:#fff;padding:.375rem .75rem;border-radius:6px;font-size:.8rem;cursor:pointer;border:none}
+        .btn-assign:hover{background:#0284c7}
+        .badge-artisan{background:#d1fae5;color:#065f46}
+    </style>
+</body>
+</html>

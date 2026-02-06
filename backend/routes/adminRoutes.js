@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as admin from '../controllers/adminController.js';
+import { requireAuth } from '../middlewares/authMiddleware.js';
+const router = Router();
+router.get('/login', admin.loginPage);
+router.post('/login', admin.login);
+router.get('/logout', admin.logout);
+router.get('/dashboard', requireAuth, admin.dashboard);
+router.get('/leads/:id', requireAuth, admin.getLead);
+router.put('/leads/:id/status', requireAuth, admin.updateLeadStatus);
+router.delete('/leads/:id', requireAuth, admin.deleteLead);
+export default router;

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Espace Artisan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="dashboard-page">
+    <aside class="sidebar" style="background:#065f46">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon"></span>
+                <span class="logo-text">
+                    <span class="logo-main">Espace Artisan</span>
+                    <span class="logo-sub">Mes Leads</span>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/artisan/dashboard" class="nav-item active"><span class="nav-icon"></span><span>Mes Leads</span></a>
+            <a href="/" class="nav-item" target="_blank"><span class="nav-icon"></span><span>Voir le site</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span class="user-avatar"></span>
+                <span class="user-name"><%= artisan.nom %></span>
+            </div>
+            <a href="/artisan/logout" class="logout-btn">Déconnexion</a>
+        </div>
+    </aside>
+    
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1>Bienvenue, <%= artisan.nom %> </h1>
+                <p>Gérez vos leads assignés</p>
+            </div>
+        </header>
+        
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <span class="stat-icon"></span>
+                    <div>
+                        <span class="stat-value"><%= stats.total %></span>
+                        <span class="stat-label">Total leads</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-new">
+                    <span class="stat-icon"></span>
+                    <div>
+                        <span class="stat-value"><%= stats.nouveau %></span>
+                        <span class="stat-label">À contacter</span>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-left:4px solid #10b981">
+                    <span class="stat-icon">✅</span>
+                    <div>
+                        <span class="stat-value" style="color:#10b981"><%= stats.converti %></span>
+                        <span class="stat-label">Convertis</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="leads-section">
+            <div class="table-container">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Contact</th>
+                            <th>Localisation</th>
+                            <th>Projet</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (leads.length === 0) { %>
+                        <tr><td colspan="7" class="no-data">Aucun lead assigné pour le moment</td></tr>
+                        <% } %>
+                        <% leads.forEach(lead => { %>
+                        <tr data-id="<%= lead.id %>">
+                            <td><strong><%= lead.prenom %> <%= lead.nom %></strong></td>
+                            <td>
+                                <div class="contact-info">
+                                    <a href="mailto:<%= lead.email %>" class="contact-email"><%= lead.email %></a>
+                                    <a href="tel:<%= lead.telephone %>" class="contact-phone"><%= lead.telephone %></a>
+                                </div>
+                            </td>
+                            <td><%= lead.ville %><br><span class="cp"><%= lead.code_postal %></span></td>
+                            <td>
+                                <span class="badge badge-<%= lead.type_projet === 'maison_piscine' ? 'both' : lead.type_projet %>">
+                                    <%= lead.type_projet === 'maison' ? 'Maison' : lead.type_projet === 'piscine' ? ' Piscine' : ' Les deux' %>
+                                </span>
+                            </td>
+                            <td>
+                                <select class="status-select status-<%= lead.statut %>" data-id="<%= lead.id %>">
+                                    <option value="nouveau" <%= lead.statut === 'nouveau' ? 'selected' : '' %>> Nouveau</option>
+                                    <option value="contacte" <%= lead.statut === 'contacte' ? 'selected' : '' %>> Contacté</option>
+                                    <option value="en_cours" <%= lead.statut === 'en_cours' ? 'selected' : '' %>>⏳ En cours</option>
+                                    <option value="converti" <%= lead.statut === 'converti' ? 'selected' : '' %>>✅ Converti</option>
+                                    <option value="perdu" <%= lead.statut === 'perdu' ? 'selected' : '' %>>❌ Perdu</option>
+                                </select>
+                            </td>
+                            <td class="td-date"><%= new Date(lead.created_at).toLocaleDateString('fr-FR') %></td>
+                            <td><button class="btn-action btn-view" data-id="<%= lead.id %>"></button></td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    
+    <div class="modal" id="leadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Détails du lead</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body" id="leadDetails"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Mise à jour statut
+        document.querySelectorAll('.status-select').forEach(select => {
+            select.addEventListener('change', async function() {
+                const res = await fetch('/artisan/leads/' + this.dataset.id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ statut: this.value })
+                });
+                if ((await res.json()).success) {
+                    this.className = 'status-select status-' + this.value;
+                }
+            });
+        });
+        
+        // Voir détails
+        const modal = document.getElementById('leadModal');
+        document.querySelectorAll('.btn-view').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const res = await fetch('/artisan/leads/' + this.dataset.id);
+                const data = await res.json();
+                if (data.success) {
+                    const l = data.lead;
+                    const types = { maison: ' Maison', piscine: ' Piscine', maison_piscine: ' Les deux' };
+                    document.getElementById('leadDetails').innerHTML = `
+                        <div class="lead-detail">
+                            <div class="detail-section">
+                                <h4> Contact</h4>
+                                <div class="detail-row"><span class="detail-label">Nom</span><span class="detail-value"><strong>${l.prenom} ${l.nom}</strong></span></div>
+                                <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value"><a href="mailto:${l.email}">${l.email}</a></span></div>
+                                <div class="detail-row"><span class="detail-label">Téléphone</span><span class="detail-value"><a href="tel:${l.telephone}">${l.telephone}</a></span></div>
+                            </div>
+                            <div class="detail-section">
+                                <h4> Localisation</h4>
+                                <div class="detail-row"><span class="detail-label">Ville</span><span class="detail-value">${l.ville}</span></div>
+                                <div class="detail-row"><span class="detail-label">Code postal</span><span class="detail-value">${l.code_postal}</span></div>
+                            </div>
+                            <div class="detail-section">
+                                <h4> Projet</h4>
+                                <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${types[l.type_projet]}</span></div>
+                                <div class="detail-row"><span class="detail-label">Budget</span><span class="detail-value">${l.budget || 'Non précisé'}</span></div>
+                                <div class="detail-row"><span class="detail-label">Délai</span><span class="detail-value">${l.delai || 'Non précisé'}</span></div>
+                            </div>
+                            ${l.message ? `<div class="detail-section"><h4> Message</h4><div class="detail-message">${l.message}</div></div>` : ''}
+                        </div>
+                    `;
+                    modal.classList.add('show');
+                }
+            });
+        });
+        
+        document.querySelectorAll('.modal-close').forEach(btn => {
+            btn.addEventListener('click', () => modal.classList.remove('show'));
+        });
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+    </script>
+</body>
+</html>

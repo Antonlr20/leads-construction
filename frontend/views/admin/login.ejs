@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Admin - Connexion</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css"></head>
+<body class="login-page">
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header"><div class="login-logo"><span class="logo-icon"></span><span class="logo-text"><span class="logo-main">Leads Construction</span><span class="logo-sub">Administration</span></span></div><h1>Connexion</h1><p>Accédez à votre espace administrateur</p></div>
+        <% if (error) { %><div class="alert alert-error"><p><%= error %></p></div><% } %>
+        <form class="login-form" method="POST" action="/admin/login">
+            <div class="form-group"><label>Identifiant</label><input type="text" name="username" required autofocus></div>
+            <div class="form-group"><label>Mot de passe</label><div class="password-wrapper"><input type="password" name="password" required id="password"><button type="button" class="toggle-password" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password'"></button></div></div>
+            <button type="submit" class="btn btn-primary btn-large">Se connecter <span class="btn-arrow">→</span></button>
+        </form>
+        <div class="login-footer"><a href="/">← Retour au site</a></div>
+    </div>
+    <div class="login-bg"><div class="login-pattern"></div></div>
+</div>
+</body>
+</html>

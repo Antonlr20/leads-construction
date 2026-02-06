@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des artisans - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="dashboard-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon"></span>
+                <span class="logo-text">
+                    <span class="logo-main">Leads Construction</span>
+                    <span class="logo-sub">Admin</span>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-item"><span class="nav-icon"></span><span>Dashboard</span></a>
+            <a href="/admin/artisans" class="nav-item active"><span class="nav-icon"></span><span>Artisans</span></a>
+            <a href="/" class="nav-item" target="_blank"><span class="nav-icon"></span><span>Voir le site</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span class="user-avatar"></span>
+                <span class="user-name"><%= admin.username %></span>
+            </div>
+            <a href="/admin/logout" class="logout-btn">Déconnexion</a>
+        </div>
+    </aside>
+    
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1>Gestion des artisans</h1>
+                <p>Gérez vos artisans partenaires</p>
+            </div>
+            <a href="/admin/artisans/new" class="btn btn-primary">+ Ajouter un artisan</a>
+        </header>
+        
+        <section class="leads-section">
+            <div class="table-container">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Contact</th>
+                            <th>Spécialité</th>
+                            <th>Zone</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (artisans.length === 0) { %>
+                        <tr><td colspan="7" class="no-data">Aucun artisan enregistré</td></tr>
+                        <% } %>
+                        <% artisans.forEach(artisan => { %>
+                        <tr data-id="<%= artisan.id %>">
+                            <td class="td-id">#<%= artisan.id %></td>
+                            <td><strong><%= artisan.nom %></strong></td>
+                            <td>
+                                <div class="contact-info">
+                                    <span class="contact-email"><%= artisan.email %></span>
+                                    <span class="contact-phone"><%= artisan.telephone %></span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-<%= artisan.specialite === 'maison_piscine' ? 'both' : artisan.specialite %>">
+                                    <%= artisan.specialite === 'maison' ? ' Maison' : artisan.specialite === 'piscine' ? 'Piscine' : 'Les deux' %>
+                                </span>
+                            </td>
+                            <td><%= artisan.zone %></td>
+                            <td>
+                                <span class="badge <%= artisan.actif ? 'badge-actif' : 'badge-inactif' %>">
+                                    <%= artisan.actif ? '✅ Actif' : '❌ Inactif' %>
+                                </span>
+                            </td>
+                            <td class="td-actions">
+                                <a href="/admin/artisans/<%= artisan.id %>/edit" class="btn-action btn-edit">✏️</a>
+                                <button class="btn-action btn-delete" data-id="<%= artisan.id %>"></button>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    
+    <div class="modal" id="deleteModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Confirmer la suppression</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer cet artisan ?</p>
+                <p class="warning">Les leads assignés à cet artisan seront désassignés.</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel modal-close">Annuler</button>
+                    <button class="btn-danger" id="confirmDelete">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        let artisanToDelete = null;
+        
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function() {
+                artisanToDelete = this.dataset.id;
+                deleteModal.classList.add('show');
+            });
+        });
+        
+        document.getElementById('confirmDelete').addEventListener('click', async function() {
+            if (!artisanToDelete) return;
+            const res = await fetch('/admin/artisans/' + artisanToDelete, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                document.querySelector('tr[data-id="' + artisanToDelete + '"]').remove();
+                deleteModal.classList.remove('show');
+            }
+        });
+        
+        document.querySelectorAll('.modal-close').forEach(btn => {
+            btn.addEventListener('click', () => deleteModal.classList.remove('show'));
+        });
+    </script>
+</body>
+</html>

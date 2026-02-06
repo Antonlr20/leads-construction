@@ -1,0 +1,19 @@
+<header class="site-header">
+    <nav class="nav-container">
+        <a href="/" class="logo">
+            <span class="logo-icon"></span>
+            <span class="logo-text">
+                <span class="logo-main">Construction</span>
+                <span class="logo-sub">La Rochelle</span>
+            </span>
+        </a>
+        <button class="nav-toggle" aria-expanded="false"><span class="hamburger"></span></button>
+        <ul class="nav-menu">
+            <li><a href="/" class="<%= currentPage === 'accueil' ? 'active' : '' %>">Accueil</a></li>
+            <li><a href="/maisons" class="<%= currentPage === 'maisons' ? 'active' : '' %>">Maisons</a></li>
+            <li><a href="/piscines" class="<%= currentPage === 'piscines' ? 'active' : '' %>">Piscines</a></li>
+            <li><a href="/zones" class="<%= currentPage === 'zones' ? 'active' : '' %>">Zones</a></li>
+            <li><a href="/contact" class="nav-cta">DEVIS GRATUIT</a></li>
+        </ul>
+    </nav>
+</header>

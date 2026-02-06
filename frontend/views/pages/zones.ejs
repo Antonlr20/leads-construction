@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+<main class="page-zones">
+    <section class="page-hero"><div class="page-hero-bg"></div><div class="page-hero-content"><h1>Zones d'<span class="highlight">intervention</span></h1><p>Nous intervenons sur La Rochelle et dans un rayon de 50km</p></div></section>
+    <section class="zones-list-section">
+        <div class="container">
+            <div class="section-header"><span class="section-label">Nos communes</span><h2>Où nous intervenons</h2></div>
+            <div class="zones-filter">
+                <button class="filter-btn active" data-filter="all">Toutes</button>
+                <button class="filter-btn" data-filter="10">1-10 km</button>
+                <button class="filter-btn" data-filter="25">10-25 km</button>
+                <button class="filter-btn" data-filter="50">25-50 km</button>
+            </div>
+            <div class="zones-grid">
+                <% zones.forEach(zone => { %>
+                <div class="zone-card" data-distance="<%= zone.distance_km %>">
+                    <div class="zone-distance"><span class="distance-value"><%= zone.distance_km %></span><span class="distance-unit">km</span></div>
+                    <div class="zone-info"><h4><%= zone.nom %></h4><p><%= zone.code_postal %> - <%= zone.departement %></p></div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+    </section>
+    <section class="cta-section"><div class="container"><div class="cta-content"><h2>Votre commune n'est pas listée ?</h2><p>Contactez-nous pour vérifier notre disponibilité</p><a href="/contact" class="btn btn-secondary btn-large">Nous contacter <span class="btn-arrow">→</span></a></div></div></section>
+</main>
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.zone-card').forEach(card => {
+            const d = parseInt(card.dataset.distance);
+            card.style.display = (filter === 'all' || (filter === '10' && d <= 10) || (filter === '25' && d > 10 && d <= 25) || (filter === '50' && d > 25)) ? '' : 'none';
+        });
+    });
+});
+</script>
+<%- include('../partials/footer') %>

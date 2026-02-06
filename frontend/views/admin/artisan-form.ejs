@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .form-container{max-width:600px;margin:0 auto;background:#fff;padding:2rem;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+        .form-group{margin-bottom:1.25rem}
+        .form-group label{display:block;font-weight:500;margin-bottom:.5rem}
+        .form-group input,.form-group select{width:100%;padding:.75rem 1rem;border:1px solid #e2e8f0;border-radius:8px}
+        .form-group input:focus,.form-group select:focus{outline:none;border-color:#0ea5e9}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+        .form-actions{display:flex;gap:1rem;margin-top:2rem}
+        .form-actions .btn{flex:1;justify-content:center}
+        .btn-secondary{background:#e2e8f0;color:#1e293b}
+        .checkbox-group{display:flex;align-items:center;gap:.5rem}
+        .checkbox-group input{width:auto}
+    </style>
+</head>
+<body class="dashboard-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="logo-icon"></span>
+                <span class="logo-text">
+                    <span class="logo-main">Leads Construction</span>
+                    <span class="logo-sub">Admin</span>
+                </span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-item"><span class="nav-icon"></span><span>Dashboard</span></a>
+            <a href="/admin/artisans" class="nav-item active"><span class="nav-icon"></span><span>Artisans</span></a>
+        </nav>
+    </aside>
+    
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1><%= artisan ? '✏️ Modifier' : '➕ Ajouter' %> un artisan</h1>
+                <p><%= artisan ? 'Modifiez les informations de l\'artisan' : 'Remplissez les informations du nouvel artisan' %></p>
+            </div>
+        </header>
+        
+        <div class="form-container">
+            <% if (error) { %>
+            <div class="alert alert-error"><p><%= error %></p></div>
+            <% } %>
+            
+            <form method="POST" action="<%= artisan ? '/admin/artisans/' + artisan.id : '/admin/artisans' %>">
+                <div class="form-group">
+                    <label>Nom de l'entreprise / Artisan *</label>
+                    <input type="text" name="nom" value="<%= artisan ? artisan.nom : '' %>" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="email" value="<%= artisan ? artisan.email : '' %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" name="telephone" value="<%= artisan ? artisan.telephone : '' %>">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Spécialité *</label>
+                        <select name="specialite" required>
+                            <option value="maison" <%= artisan && artisan.specialite === 'maison' ? 'selected' : '' %>> Maison</option>
+                            <option value="piscine" <%= artisan && artisan.specialite === 'piscine' ? 'selected' : '' %>> Piscine</option>
+                            <option value="maison_piscine" <%= !artisan || artisan.specialite === 'maison_piscine' ? 'selected' : '' %>> Les deux</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Zone d'intervention</label>
+                        <input type="text" name="zone" value="<%= artisan ? artisan.zone : 'La Rochelle 50km' %>">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Mot de passe <%= artisan ? '(laisser vide pour ne pas changer)' : '*' %></label>
+                    <input type="password" name="password" <%= artisan ? '' : 'required' %> minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" name="actif" value="1" <%= !artisan || artisan.actif ? 'checked' : '' %>>
+                        Artisan actif (peut recevoir des leads)
+                    </label>
+                </div>
+                
+                <div class="form-actions">
+                    <a href="/admin/artisans" class="btn btn-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary"><%= artisan ? 'Modifier' : 'Créer' %> l'artisan</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
